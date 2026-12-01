@@ -20,11 +20,20 @@ const highlight = (str, lang) => {
   return "";
 };
 
+// Raw HTML passthrough is intentionally disabled: `source` can contain
+// user-controlled markdown (uploaded files / editor content), and enabling
+// `html` would let embedded <script>/event-handler markup execute (CWE-79).
+const markdownOptions = {
+  highlight,
+  html: false,
+  linkify: true,
+};
+
 export default ({ source, children }) => {
   return (
       <Markdown
         source={source}
-        options={{ highlight, html: true, linkify: true }}
+        options={markdownOptions}
       >
         {children}
       </Markdown>
