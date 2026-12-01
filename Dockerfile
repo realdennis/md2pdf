@@ -1,12 +1,15 @@
-FROM node:14.21.3-alpine AS build
+FROM node:20-alpine AS build
 WORKDIR /app
 
-COPY ./ /app
+ENV NODE_OPTIONS=--openssl-legacy-provider
 
+COPY package.json yarn.lock ./
 RUN yarn install --frozen-lockfile
+
+COPY . .
 RUN yarn build
 
-FROM nginx AS dist
+FROM nginx:alpine AS dist
 
 COPY --from=build /app/build /usr/share/nginx/html
 
