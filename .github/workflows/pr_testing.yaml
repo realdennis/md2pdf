@@ -1,16 +1,44 @@
-name: "PR Testing"
+name: CI Verification
 
 on:
   pull_request:
+    branches:
+      - master
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  test:
+  verify:
     runs-on: ubuntu-latest
+    env:
+      CI: "true"
+      NODE_OPTIONS: "--openssl-legacy-provider"
     steps:
-      - uses: actions/checkout@v2
-      - name: Use Node v16
-        uses: actions/setup-node@v1
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: "16.0"
-      - run: yarn
-      - run: yarn test
+          node-version: "20"
+          cache: "yarn"
+
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Run unit tests
+        run: yarn test --watchAll=false
+
+      - name: Build production bundle
+        run: yarn build
+
+      - name: Run headless Chrome smoke test
+        run: yarn smoke
