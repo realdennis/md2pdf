@@ -44,6 +44,7 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
+    "smoke": "node scripts/smoke-test.js",
     "eject": "react-scripts eject"
   },
   "browserslist": [
