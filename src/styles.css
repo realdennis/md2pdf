@@ -3,3 +3,12 @@ body,
 #root {
   height: 100%;
 }
+
+@media print {
+  .preview.markdown-body hr {
+    /* Background graphics can be disabled when printing to PDF. */
+    background: transparent;
+    border-top: .25em solid #e1e4e8;
+    height: 0;
+  }
+}
